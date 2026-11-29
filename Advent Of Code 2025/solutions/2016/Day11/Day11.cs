@@ -106,9 +106,6 @@ public static partial class Solution2016
         public void AddBlankPair(byte nibbleIndex)
             => SetNibble(nibbleIndex, 0);
 
-        public static Day11Map Copy(Day11Map map)
-            => new(map.Value);
-
         public static bool IsFinished(Day11Map map)
         {
             return (uint)map == 0x3FFFFFFF;
@@ -130,13 +127,13 @@ public static partial class Solution2016
                         continue;
 
                     if (currPair.GeneratorLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, true);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true);
 
                     if (currPair.MicrochipLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, false);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false);
 
                     if (currPair.GeneratorLevel == map.ElevatorIndex && currPair.MicrochipLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, true, i, false);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, i, false);
 
                     for (byte j = 0; j < i; j++)
                     {
@@ -145,19 +142,19 @@ public static partial class Solution2016
                         if (otherPair.GeneratorLevel == map.ElevatorIndex)
                         {
                             if (currPair.GeneratorLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, true, j, true);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, j, true);
 
                             if (currPair.MicrochipLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, false, j, true);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false, j, true);
                         }
 
                         if (otherPair.MicrochipLevel == map.ElevatorIndex)
                         {
                             if (currPair.GeneratorLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, true, j, false);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, j, false);
 
                             if (currPair.MicrochipLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, false, j, false);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false, j, false);
                         }
                     }
                 }
@@ -173,13 +170,13 @@ public static partial class Solution2016
                         continue;
 
                     if (currPair.GeneratorLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, true);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true);
 
                     if (currPair.MicrochipLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, false);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false);
 
                     if (currPair.GeneratorLevel == map.ElevatorIndex && currPair.MicrochipLevel == map.ElevatorIndex)
-                        destination[currentIndex++] = SimulateMove(map, newIndex, i, true, i, false);
+                        destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, i, false);
 
                     for (byte j = 0; j < i; j++)
                     {
@@ -188,19 +185,19 @@ public static partial class Solution2016
                         if (otherPair.GeneratorLevel == map.ElevatorIndex)
                         {
                             if (currPair.GeneratorLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, true, j, true);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, j, true);
 
                             if (currPair.MicrochipLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, false, j, true);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false, j, true);
                         }
 
                         if (otherPair.MicrochipLevel == map.ElevatorIndex)
                         {
                             if (currPair.GeneratorLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, true, j, false);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, true, j, false);
 
                             if (currPair.MicrochipLevel == map.ElevatorIndex)
-                                destination[currentIndex++] = SimulateMove(map, newIndex, i, false, j, false);
+                                destination[currentIndex++] = SimulateMove(expand, pairCount, newIndex, i, false, j, false);
                         }
                     }
                 }
@@ -209,32 +206,37 @@ public static partial class Solution2016
             return currentIndex;
         }
 
-        public static Day11Map SimulateMove(Day11Map map, byte newLevel, byte index1, bool isGenerator1, byte index2, bool isGenerator2)
+        public static Day11Map SimulateMove(Span<Day11Pair> map, byte pairCount, byte newLevel, byte index1, bool isGenerator1, byte index2, bool isGenerator2)
         {
-            var copy = Copy(map);
-            copy.ElevatorIndex = newLevel;
+            Span<Day11Pair> copySpan = stackalloc Day11Pair[7];
+            map[..7].CopyTo(copySpan);
 
-            var pair1 = (Day11Pair)copy.GetNibble(index1);
-            pair1.SetLevel(newLevel, isGenerator1);
-            copy.SetNibble(index1, (byte)pair1);
+            copySpan[index1].SetLevel(newLevel, isGenerator1);
+            copySpan[index2].SetLevel(newLevel, isGenerator2);
+            copySpan[..pairCount].Sort();
 
-            var pair2 = (Day11Pair)copy.GetNibble(index2);
-            pair2.SetLevel(newLevel, isGenerator2);
-            copy.SetNibble(index2, (byte)pair2);
+            Day11Map copyMap = new();
+            for(byte i = 0; i < 7; i++)
+                copyMap.SetNibble(i, (byte)copySpan[i]);
+            copyMap.ElevatorIndex = newLevel;
 
-            return copy;
+            return copyMap;
         }
 
-        public static Day11Map SimulateMove(Day11Map map, byte newLevel, byte index1, bool isGenerator1)
+        public static Day11Map SimulateMove(Span<Day11Pair> map, byte pairCount, byte newLevel, byte index1, bool isGenerator1)
         {
-            var copy = Copy(map);
-            copy.ElevatorIndex = newLevel;
+            Span<Day11Pair> copySpan = stackalloc Day11Pair[7];
+            map[..7].CopyTo(copySpan);
 
-            var pair1 = (Day11Pair)copy.GetNibble(index1);
-            pair1.SetLevel(newLevel, isGenerator1);
-            copy.SetNibble(index1, (byte)pair1);
+            copySpan[index1].SetLevel(newLevel, isGenerator1);
+            copySpan[..pairCount].Sort();
 
-            return copy;
+            Day11Map copyMap = new();
+            for(byte i = 0; i < 7; i++)
+                copyMap.SetNibble(i, (byte)copySpan[i]);
+            copyMap.ElevatorIndex = newLevel;
+
+            return copyMap;
         }
 
         public static bool HasCollisions(Day11Map map, byte pairCount)
@@ -339,7 +341,7 @@ public static partial class Solution2016
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Day11Pair : IEquatable<Day11Pair>
+    private struct Day11Pair : IEquatable<Day11Pair>, IComparable<Day11Pair>
     {
         public byte Value;
         public readonly byte GeneratorLevel;
@@ -376,5 +378,8 @@ public static partial class Solution2016
 
         public override int GetHashCode()
             => Value;
+
+        public int CompareTo(Day11Pair other)
+            => Value.CompareTo(other.Value);
     }
 }
