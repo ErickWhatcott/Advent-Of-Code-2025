@@ -17,8 +17,8 @@ public static partial class Solution2016
 
     public static int Part1Day11(ReadOnlySpan<char> input)
     {
-        var map = Day11Map.Parse(input);
-        HashSet<Day11Map> visited = [map];
+        var (map, pairCount) = Day11Map.Parse(input);
+        HashSet<long> visited = [(long)map];
         Span<Day11Map> range = stackalloc Day11Map[128];
 
         Queue<(Day11Map map, int steps)> queue = new();
@@ -27,11 +27,11 @@ public static partial class Solution2016
         while (queue.TryDequeue(out var currentTuple))
         {
             var (currentMap, currentSteps) = currentTuple;
-            var count = Day11Map.EnumeratePossibilities(currentMap, range);
+            var count = Day11Map.EnumeratePossibilities(currentMap, pairCount, range);
 
             for (int i = 0; i < count; i++)
             {
-                if (!Day11Map.HasCollisions(range[i]) && visited.Add(range[i]))
+                if (!Day11Map.HasCollisions(range[i], pairCount) && visited.Add((long)range[i]))
                 {
                     if (Day11Map.IsFinished(range[i]))
                         return currentSteps + 1;
@@ -45,11 +45,11 @@ public static partial class Solution2016
 
     public static unsafe int Part2Day11(ReadOnlySpan<char> input)
     {
-        var map = Day11Map.Parse(input);
-       *(short*)(map.Pairs + map.PairCount) = 0; 
-        map.PairCount += 2;
+        var (map, pairCount) = Day11Map.Parse(input);
+       *(short*)(map.Pairs + pairCount) = 0; 
+        pairCount += 2;
 
-        HashSet<Day11Map> visited = [map];
+        HashSet<long> visited = [(long)map];
         Span<Day11Map> range = stackalloc Day11Map[256];
 
         Queue<(Day11Map map, int steps)> queue = new();
@@ -58,11 +58,11 @@ public static partial class Solution2016
         while (queue.TryDequeue(out var currentTuple))
         {
             var (currentMap, currentSteps) = currentTuple;
-            var count = Day11Map.EnumeratePossibilities(currentMap, range);
+            var count = Day11Map.EnumeratePossibilities(currentMap, pairCount, range);
 
             for (int i = 0; i < count; i++)
             {
-                if (!Day11Map.HasCollisions(range[i]) && visited.Add(range[i]))
+                if (!Day11Map.HasCollisions(range[i], pairCount) && visited.Add((long)range[i]))
                 {
                     if (Day11Map.IsFinished(range[i]))
                         return currentSteps + 1;
@@ -74,11 +74,10 @@ public static partial class Solution2016
         return 0;
     }
 
-    private unsafe struct Day11Map : IEquatable<Day11Map>
+    private unsafe struct Day11Map
     {
         public const int MAX_PAIRS = 7;
         public byte ElevatorIndex;
-        public byte PairCount;
         public fixed byte Pairs[MAX_PAIRS];
 
         public static Day11Map Copy(Day11Map map)
@@ -86,7 +85,6 @@ public static partial class Solution2016
             var newMap = new Day11Map();
 
             newMap.ElevatorIndex = map.ElevatorIndex;
-            newMap.PairCount = map.PairCount;
             newMap.Pairs[0] = map.Pairs[0];
             newMap.Pairs[1] = map.Pairs[1];
             newMap.Pairs[2] = map.Pairs[2];
@@ -112,7 +110,7 @@ public static partial class Solution2016
                 ) == 0x0F;
         }
 
-        public static int EnumeratePossibilities(Day11Map map, Span<Day11Map> destination)
+        public static int EnumeratePossibilities(Day11Map map, byte pairCount, Span<Day11Map> destination)
         {
             destination.Clear();
             int currentIndex = 0;
@@ -120,7 +118,7 @@ public static partial class Solution2016
             if (map.ElevatorIndex > 0)
             { // You can either move down one or two items.
                 byte newIndex = (byte)(map.ElevatorIndex - 1);
-                for (byte i = 0; i < map.PairCount; i++)
+                for (byte i = 0; i < pairCount; i++)
                 {
                     var currPair = (Day11Pair)map.Pairs[i];
                     if (currPair.GeneratorLevel != map.ElevatorIndex && currPair.MicrochipLevel != map.ElevatorIndex)
@@ -163,7 +161,7 @@ public static partial class Solution2016
             if (map.ElevatorIndex < 3)
             { // You can either move down one or two items.
                 byte newIndex = (byte)(map.ElevatorIndex + 1);
-                for (byte i = 0; i < map.PairCount; i++)
+                for (byte i = 0; i < pairCount; i++)
                 {
                     var currPair = (Day11Pair)map.Pairs[i];
                     if (currPair.GeneratorLevel != map.ElevatorIndex && currPair.MicrochipLevel != map.ElevatorIndex)
@@ -234,9 +232,9 @@ public static partial class Solution2016
             return copy;
         }
 
-        public static bool HasCollisions(Day11Map map)
+        public static bool HasCollisions(Day11Map map, byte pairCount)
         {
-            for (int i = 0; i < map.PairCount; i++)
+            for (int i = 0; i < pairCount; i++)
             {
                 var currPair = (Day11Pair)map.Pairs[i];
                 if (currPair.GeneratorLevel == currPair.MicrochipLevel)
@@ -249,7 +247,7 @@ public static partial class Solution2016
                         return true;
                 }
 
-                for (int j = i + 1; j < map.PairCount; j++)
+                for (int j = i + 1; j < pairCount; j++)
                 {
                     var otherPair = (Day11Pair)map.Pairs[j];
                     if (currPair.MicrochipLevel == otherPair.GeneratorLevel)
@@ -260,7 +258,7 @@ public static partial class Solution2016
             return false;
         }
 
-        public static Day11Map Parse(ReadOnlySpan<char> input)
+        public static (Day11Map, byte) Parse(ReadOnlySpan<char> input)
         {
             var map = new Day11Map();
             map.ElevatorIndex = 0;
@@ -313,8 +311,7 @@ public static partial class Solution2016
             for(int i = currentIndex; i < MAX_PAIRS; i++)
                 map.Pairs[i] = 0x0F;
 
-            map.PairCount = (byte)currentIndex;
-            return map;
+            return (map, (byte)currentIndex);
         }
 
         public static ushort HashTypeString(ReadOnlySpan<char> str)
@@ -329,27 +326,11 @@ public static partial class Solution2016
             }
         }
 
-        public override bool Equals([NotNullWhen(true)] object? obj)
-        {
-            return obj is Day11Map other && Equals(other);
-        }
+        public static explicit operator long(Day11Map map)
+            => Unsafe.BitCast<Day11Map, long>(map);
 
-        public override int GetHashCode()
-        {
-            return HashCode.Combine(ElevatorIndex, Pairs[0], Pairs[1], Pairs[2], Pairs[3], Pairs[4], Pairs[5], Pairs[6]);
-        }
-
-        public bool Equals(Day11Map other)
-        {
-            return ElevatorIndex == other.ElevatorIndex &&
-                Pairs[0] == other.Pairs[0] &&
-                Pairs[1] == other.Pairs[1] &&
-                Pairs[2] == other.Pairs[2] &&
-                Pairs[3] == other.Pairs[3] &&
-                Pairs[4] == other.Pairs[4] &&
-                Pairs[5] == other.Pairs[5] &&
-                Pairs[6] == other.Pairs[6];
-        }
+        public static explicit operator Day11Map(long map)
+            => Unsafe.BitCast<long, Day11Map>(map);
     }
 
     [StructLayout(LayoutKind.Sequential)]
