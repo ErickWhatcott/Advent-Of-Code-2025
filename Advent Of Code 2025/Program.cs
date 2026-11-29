@@ -85,6 +85,17 @@ foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(a => a.Nam
                     Environment.Exit(1);
             }
 
+            if(v.GetCustomAttribute<PartialAttribute>() is not null)
+            {
+                color = Console.ForegroundColor;
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine(new string('-', 19));
+                Console.WriteLine($"{new string('-', 2)}Skipping {v.Name}{new string('-', 3)}");
+                Console.WriteLine(new string('-', 19));
+                Console.ForegroundColor = color;
+                continue;
+            }
+
             string? input = null;
             if (parameters == 1 && v.GetCustomAttribute<DefineInputAttribute>() is DefineInputAttribute ia)
                 input = Solution.TryReadInput(ia.File, year, v.Name);

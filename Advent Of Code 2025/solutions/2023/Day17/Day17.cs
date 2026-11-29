@@ -5,6 +5,7 @@ namespace AdventOfCode;
 
 public static partial class Solution2023
 {
+    [Completed]
     [DefineInput(InputType.FullInput)]
     public static (int, int) Day17(string? input = null)
     {
