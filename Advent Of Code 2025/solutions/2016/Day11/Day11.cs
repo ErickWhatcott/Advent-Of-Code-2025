@@ -46,8 +46,8 @@ public static partial class Solution2016
     public static unsafe int Part2Day11(ReadOnlySpan<char> input)
     {
         var map = Day11Map.Parse(input);
-        map.Pairs[map.PairCount++] = (ushort)new Day11Pair() { GeneratorLevel = 0, MicrochipLevel = 0 };
-        map.Pairs[map.PairCount++] = (ushort)new Day11Pair() { GeneratorLevel = 0, MicrochipLevel = 0 };
+       *(short*)(map.Pairs + map.PairCount) = 0; 
+        map.PairCount += 2;
 
         HashSet<Day11Map> visited = [map];
         Span<Day11Map> range = stackalloc Day11Map[256];
@@ -79,7 +79,7 @@ public static partial class Solution2016
         public const int MAX_PAIRS = 7;
         public byte ElevatorIndex;
         public byte PairCount;
-        public fixed ushort Pairs[MAX_PAIRS];
+        public fixed byte Pairs[MAX_PAIRS];
 
         public static Day11Map Copy(Day11Map map)
         {
@@ -101,13 +101,15 @@ public static partial class Solution2016
         public static bool IsFinished(Day11Map map)
         {
             return map.ElevatorIndex == 3 &&
-                ((Day11Pair)map.Pairs[0]).Finished &&
-                (map.PairCount < 2 || ((Day11Pair)map.Pairs[1]).Finished) &&
-                (map.PairCount < 3 || ((Day11Pair)map.Pairs[2]).Finished) &&
-                (map.PairCount < 4 || ((Day11Pair)map.Pairs[3]).Finished) &&
-                (map.PairCount < 5 || ((Day11Pair)map.Pairs[4]).Finished) && 
-                (map.PairCount < 6 || ((Day11Pair)map.Pairs[5]).Finished) && 
-                (map.PairCount < 7 || ((Day11Pair)map.Pairs[6]).Finished);
+                (
+                    map.Pairs[0] & 
+                    map.Pairs[1] & 
+                    map.Pairs[2] & 
+                    map.Pairs[3] & 
+                    map.Pairs[4] & 
+                    map.Pairs[5] & 
+                    map.Pairs[6]
+                ) == 0x0F;
         }
 
         public static int EnumeratePossibilities(Day11Map map, Span<Day11Map> destination)
@@ -211,11 +213,11 @@ public static partial class Solution2016
 
             var pair1 = (Day11Pair)copy.Pairs[index1];
             pair1.SetLevel(newLevel, isGenerator1);
-            copy.Pairs[index1] = (ushort)pair1;
+            copy.Pairs[index1] = (byte)pair1;
 
             var pair2 = (Day11Pair)copy.Pairs[index2];
             pair2.SetLevel(newLevel, isGenerator2);
-            copy.Pairs[index2] = (ushort)pair2;
+            copy.Pairs[index2] = (byte)pair2;
 
             return copy;
         }
@@ -227,7 +229,7 @@ public static partial class Solution2016
 
             var pair1 = (Day11Pair)copy.Pairs[index1];
             pair1.SetLevel(newLevel, isGenerator1);
-            copy.Pairs[index1] = (ushort)pair1;
+            copy.Pairs[index1] = (byte)pair1;
 
             return copy;
         }
@@ -291,7 +293,7 @@ public static partial class Solution2016
                         if (types[i] == typeVal)
                         {
                             snap.SetLevel(currentFloor, isGenerator);
-                            map.Pairs[i] = (ushort)snap;
+                            map.Pairs[i] = (byte)snap;
                             goto found;
                         }
                     }
@@ -299,7 +301,7 @@ public static partial class Solution2016
                     var pair = new Day11Pair();
                     pair.SetLevel(currentFloor, isGenerator);
                     types[currentIndex] = typeVal;
-                    map.Pairs[currentIndex++] = (ushort)pair;
+                    map.Pairs[currentIndex++] = (byte)pair;
 
                 found:
                     continue;
@@ -307,6 +309,9 @@ public static partial class Solution2016
 
                 currentFloor++;
             }
+
+            for(int i = currentIndex; i < MAX_PAIRS; i++)
+                map.Pairs[i] = 0x0F;
 
             map.PairCount = (byte)currentIndex;
             return map;
@@ -348,27 +353,40 @@ public static partial class Solution2016
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private ref struct Day11Pair
+    private ref struct Day11Pair : IEquatable<Day11Pair>
     {
-        public byte GeneratorLevel { get; set; }
-        public byte MicrochipLevel { get; set; }
+        public byte Value;
 
-        public readonly bool Finished => GeneratorLevel == 3 && MicrochipLevel == 3;
+        public readonly byte GeneratorLevel => (byte)(Value >> 2);
+        public readonly byte MicrochipLevel => (byte)(Value & 3);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public unsafe void SetLevel(byte level, bool isGenerator)
-        {
-            fixed (Day11Pair* ptr = &this)
-            {
-                byte* bytes = (byte*)ptr;
-                bytes[isGenerator ? 0 : 1] = level;
-            }
-        }
+        public bool IsFinished()
+            => Value == 0x0F;
 
-        public static explicit operator ushort(Day11Pair pair)
-            => Unsafe.BitCast<Day11Pair, ushort>(pair);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SetLevel(byte level, bool isGenerator)
+            => Value = (byte)((Value & ~(3 << (isGenerator ? 2 : 0))) | (level << (isGenerator ? 2 : 0)));
 
-        public static explicit operator Day11Pair(ushort pair)
-            => Unsafe.BitCast<ushort, Day11Pair>(pair);
+        public readonly bool Equals(Day11Pair other)
+            => Value == other.Value;
+
+        public static explicit operator byte(Day11Pair pair)
+            => pair.Value;
+
+        public static explicit operator Day11Pair(byte pair)
+            => new() { Value = pair };
+
+        public static bool operator ==(Day11Pair pair1, Day11Pair pair2)
+            => pair1.Value == pair2.Value;
+
+        public static bool operator !=(Day11Pair pair1, Day11Pair pair2)
+            => pair1.Value != pair2.Value;
+
+        public override readonly bool Equals(object? obj)
+            => obj is not null && Equals((Day11Pair)(byte)obj);
+
+        public override int GetHashCode()
+            => Value;
     }
 }
