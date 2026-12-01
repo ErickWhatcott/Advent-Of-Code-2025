@@ -18,18 +18,18 @@ public static partial class Solution2026
         var maxQueue = new Day01FixedTripleMaxPriorityQueue();
         var minQueue = new Day01FixedTripleMinPriorityQueue();
 
-        Span<byte> counts = stackalloc byte[900];
+        Span<byte> counts = stackalloc byte[1000];
         while (inputSpan.MoveNext())
         {
-            counts[inputSpan.Current - 100]++;
+            counts[inputSpan.Current]++;
         }
 
-        for (ushort i = 0; i < 900; i++)
+        for (ushort i = 100; i < 1000; i++)
         {
             if (counts[i] > 0)
             {
-                maxQueue.Commit((ushort)(i + 100), counts[i]);
-                minQueue.Commit((ushort)(i + 100), counts[i]);
+                maxQueue.Commit(i, counts[i]);
+                minQueue.Commit(i, counts[i]);
             }
         }
 
