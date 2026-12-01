@@ -161,7 +161,8 @@ foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(a => a.Nam
 
         MethodInfoBenchmark.Method = v;
         MethodInfoBenchmark.Instance = null;
-        MethodInfoBenchmark.Args = input is null ? [] : [input];
+        MethodInfoBenchmark.Arg = input;
+        MethodInfoBenchmark.Prepare();
 
         Console.WriteLine(new string('-', 19));
         Console.WriteLine($"--{v.Name} Benchmark--");
