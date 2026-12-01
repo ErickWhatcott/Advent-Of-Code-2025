@@ -19,17 +19,12 @@ public static partial class Solution2026
     public static long Part1Day1(ReadOnlySpan<char> input)
     {
         var prio = new Day11FixedTripleMaxPriorityQueue();
-        Dictionary<ushort, byte> counts = [];
+        Span<byte> counts = stackalloc byte[1024];
         var lines = input.Split('\n');
         while (lines.MoveNext())
         {
             var number = ushort.Parse(input[lines.Current]);
-
-            byte count = counts.GetValueOrDefault(number);
-            count++;
-
-            counts[number] = count;
-            prio.Commit(number, count);
+            prio.Commit(number, ++counts[number]);
         }
         return prio.Calculate();
     }
