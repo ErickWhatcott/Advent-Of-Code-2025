@@ -9,7 +9,7 @@ namespace AdventOfCode;
 
 public static partial class Solution2026
 {
-    [TimePart]
+    [Completed]
     [DefineInput(InputType.FullInput)]
     public static (long, long) Day01(string? input = null)
     {
@@ -36,7 +36,6 @@ public static partial class Solution2026
         return (maxQueue.Calculate(), minQueue.Calculate());
     }
 
-    [TimePart]
     public static long Part1Day01(ReadOnlySpan<char> input)
     {
         Day01InputEnumerator inputSpan = new(input);
@@ -56,7 +55,6 @@ public static partial class Solution2026
         return queue.Calculate();
     }
 
-    [TimePart]
     public static long Part2Day01(ReadOnlySpan<char> input)
     {
         Day01InputEnumerator inputSpan = new(input);
