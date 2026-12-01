@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AdventOfCode;
 
@@ -10,15 +12,15 @@ public static partial class Solution2026
     [DefineInput(InputType.FullInput)]
     public static (long, long) Day1(string? input = null)
     {
-        ReadOnlySpan<char> inputSpan = input ??= ReadFullInput();
+        Day1InputEnumerator inputSpan = new(input ??= ReadFullInput());
 
-        var maxQueue = new Day11FixedTripleMaxPriorityQueue();
-        var minQueue = new Day11FixedTripleMinPriorityQueue();
+        var maxQueue = new Day1FixedTripleMaxPriorityQueue();
+        var minQueue = new Day1FixedTripleMinPriorityQueue();
+
         Span<byte> counts = stackalloc byte[1024];
-        var lines = inputSpan.Split('\n');
-        while (lines.MoveNext())
+        while (inputSpan.MoveNext())
         {
-            var number = ushort.Parse(inputSpan[lines.Current]);
+            var number = inputSpan.Current;
             maxQueue.Commit(number, ++counts[number]);
         }
 
@@ -32,7 +34,9 @@ public static partial class Solution2026
     [TimePart]
     public static long Part1Day1(ReadOnlySpan<char> input)
     {
-        var queue = new Day11FixedTripleMaxPriorityQueue();
+        Day1InputEnumerator inputSpan = new(input);
+
+        var queue = new Day1FixedTripleMaxPriorityQueue();
         Span<byte> counts = stackalloc byte[1024];
         var lines = input.Split('\n');
         while (lines.MoveNext())
@@ -46,6 +50,8 @@ public static partial class Solution2026
     [TimePart]
     public static long Part2Day1(ReadOnlySpan<char> input)
     {
+        Day1InputEnumerator inputSpan = new(input);
+
         Span<byte> counts = stackalloc byte[1024];
         var lines = input.Split('\n');
         while (lines.MoveNext())
@@ -54,7 +60,7 @@ public static partial class Solution2026
             counts[number]++;
         }
 
-        Day11FixedTripleMinPriorityQueue queue = new();
+        Day1FixedTripleMinPriorityQueue queue = new();
         for(ushort i = 0; i < 1024; i++)
             if(counts[i] > 0)
                 queue.Commit(i, counts[i]);
@@ -62,7 +68,40 @@ public static partial class Solution2026
         return queue.Calculate();
     }
 
-    private unsafe ref struct Day11FixedTripleMaxPriorityQueue
+    private ref struct Day1InputEnumerator(ReadOnlySpan<char> input) : IEnumerator<ushort>
+    {
+        private ReadOnlySpan<char> Input = input;
+        private ushort Length = (ushort)(input.Length / 4);
+        private ushort Iterations = 0;
+
+        public ushort Current { get; private set; }
+        object IEnumerator.Current => Current;
+
+        public void Dispose()
+        {
+            
+        }
+
+        public unsafe bool MoveNext()
+        {
+            if(Iterations++ >= Length)
+                return false;
+
+            fixed(char* ptr = Input)
+            {
+                long* InputPtr = (long*)ptr;
+                Current = ushort.Parse(new Span<char>((char*)(InputPtr + Iterations), 3));
+                return true;
+            }
+        }
+
+        public void Reset()
+        {
+            throw new InvalidOperationException();
+        }
+    }
+
+    private unsafe ref struct Day1FixedTripleMaxPriorityQueue
     {
         // ushort value, ushort count
         private fixed ushort Values[8];
@@ -119,7 +158,7 @@ public static partial class Solution2026
         }
     }
 
-    private unsafe ref struct Day11FixedTripleMinPriorityQueue
+    private unsafe ref struct Day1FixedTripleMinPriorityQueue
     {
         // ushort value, ushort count
         private fixed ushort Values[8];
