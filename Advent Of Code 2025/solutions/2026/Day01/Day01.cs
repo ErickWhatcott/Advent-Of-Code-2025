@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -10,27 +11,25 @@ public static partial class Solution2026
 {
     [TimePart]
     [DefineInput(InputType.FullInput)]
-    public static (long, long) Day1(string? input = null)
+    public static (long, long) Day01(string? input = null)
     {
-        Day1InputEnumerator inputSpan = new(input ??= ReadFullInput());
+        Day01InputEnumerator inputSpan = new(input ??= ReadFullInput());
 
-        var maxQueue = new Day1FixedTripleMaxPriorityQueue();
-        var minQueue = new Day1FixedTripleMinPriorityQueue();
+        var maxQueue = new Day01FixedTripleMaxPriorityQueue();
+        var minQueue = new Day01FixedTripleMinPriorityQueue();
 
-        Span<byte> counts = stackalloc byte[1024];
+        Span<byte> counts = stackalloc byte[900];
         while (inputSpan.MoveNext())
         {
-            var number = inputSpan.Current;
-            counts[number]++;
-
+            counts[inputSpan.Current - 100]++;
         }
 
-        for (ushort i = 0; i < 1024; i++)
+        for (ushort i = 0; i < 900; i++)
         {
             if (counts[i] > 0)
             {
-                maxQueue.Commit(i, counts[i]);
-                minQueue.Commit(i, counts[i]);
+                maxQueue.Commit((ushort)(i + 100), counts[i]);
+                minQueue.Commit((ushort)(i + 100), counts[i]);
             }
         }
 
@@ -38,9 +37,9 @@ public static partial class Solution2026
     }
 
     [TimePart]
-    public static long Part1Day1(ReadOnlySpan<char> input)
+    public static long Part1Day01(ReadOnlySpan<char> input)
     {
-        Day1InputEnumerator inputSpan = new(input);
+        Day01InputEnumerator inputSpan = new(input);
 
         Span<byte> counts = stackalloc byte[1024];
         while (inputSpan.MoveNext())
@@ -49,7 +48,7 @@ public static partial class Solution2026
             counts[number]++;
         }
 
-        Day1FixedTripleMaxPriorityQueue queue = new();
+        Day01FixedTripleMaxPriorityQueue queue = new();
         for (ushort i = 0; i < 1024; i++)
             if (counts[i] > 0)
                 queue.Commit(i, counts[i]);
@@ -58,9 +57,9 @@ public static partial class Solution2026
     }
 
     [TimePart]
-    public static long Part2Day1(ReadOnlySpan<char> input)
+    public static long Part2Day01(ReadOnlySpan<char> input)
     {
-        Day1InputEnumerator inputSpan = new(input);
+        Day01InputEnumerator inputSpan = new(input);
 
         Span<byte> counts = stackalloc byte[1024];
         while (inputSpan.MoveNext())
@@ -69,7 +68,7 @@ public static partial class Solution2026
             counts[number]++;
         }
 
-        Day1FixedTripleMinPriorityQueue queue = new();
+        Day01FixedTripleMinPriorityQueue queue = new();
         for (ushort i = 0; i < 1024; i++)
             if (counts[i] > 0)
                 queue.Commit(i, counts[i]);
@@ -77,7 +76,7 @@ public static partial class Solution2026
         return queue.Calculate();
     }
 
-    private ref struct Day1InputEnumerator(ReadOnlySpan<char> input) : IEnumerator<ushort>
+    private ref struct Day01InputEnumerator(ReadOnlySpan<char> input) : IEnumerator<ushort>
     {
         private ReadOnlySpan<char> Input = input;
         private ushort Length = (ushort)(input.Length / 4);
@@ -93,13 +92,13 @@ public static partial class Solution2026
 
         public unsafe bool MoveNext()
         {
-            if (Iterations++ >= Length)
+            if (Iterations >= Length)
                 return false;
 
             fixed (char* ptr = Input)
             {
                 long* InputPtr = (long*)ptr;
-                Current = ushort.Parse(new Span<char>((char*)(InputPtr + Iterations), 3));
+                Current = ushort.Parse(new Span<char>((char*)(InputPtr + Iterations++), 3), NumberStyles.Integer);
                 return true;
             }
         }
@@ -110,7 +109,7 @@ public static partial class Solution2026
         }
     }
 
-    private unsafe ref struct Day1FixedTripleMaxPriorityQueue
+    private unsafe ref struct Day01FixedTripleMaxPriorityQueue
     {
         // ushort value, ushort count
         private fixed ushort Values[8];
@@ -155,7 +154,7 @@ public static partial class Solution2026
         }
     }
 
-    private unsafe ref struct Day1FixedTripleMinPriorityQueue
+    private unsafe ref struct Day01FixedTripleMinPriorityQueue
     {
         // ushort value, ushort count
         private fixed ushort Values[8];
