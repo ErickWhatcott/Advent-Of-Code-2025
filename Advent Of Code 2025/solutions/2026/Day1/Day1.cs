@@ -57,58 +57,61 @@ public static partial class Solution2026
 
     private unsafe ref struct Day11FixedTripleMaxPriorityQueue
     {
-        private fixed ushort Values[3];
-        private fixed byte Counts[3];
+        // ushort value, ushort count
+        private fixed ushort Values[6];
 
         public void Commit(ushort value, byte count)
         {
-            for (int i = 0; i < 3; i++)
+            fixed(ushort* values = Values)
             {
-                if (Values[i] == 0)
+                uint* intPtr = (uint*)values;
+
+                if(values[0] == 0)
                 {
-                    Values[i] = value;
-                    Counts[i] = count;
-                    break;
+                    values[0] = value;
+                    values[1] = count;
                 }
-                else if (Values[i] == value)
+                else if(values[0] == value)
                 {
-                    Counts[i] = count;
-                    break;
+                    values[1] = count;
                 }
-                else if (count > Counts[i])
+                else if(count > values[1])
                 {
-                    ushort oldValue = Values[i];
-                    byte oldCount = Counts[i];
-
-                    Values[i] = value;
-                    Counts[i] = count;
-
-                    if (++i < 3)
-                    {
-                        value = oldValue;
-                        count = oldCount;
-
-                        oldValue = Values[i];
-                        oldCount = Counts[i];
-
-                        Values[i] = value;
-                        Counts[i] = count;
-
-                        if (++i < 3)
-                        {
-                            Values[i] = oldValue;
-                            Counts[i] = oldCount;
-                        }
-                    }
-
-                    break;
+                    intPtr[2] = intPtr[1];
+                    intPtr[1] = intPtr[0];
+                    values[0] = value;
+                    values[1] = count;
+                }
+                else if(values[2] == 0)
+                {
+                    values[2] = value;
+                    values[3] = count;
+                }
+                else if(values[2] == value)
+                {
+                    values[3] = count;
+                }
+                else if(count > values[3])
+                {
+                    intPtr[2] = intPtr[1];
+                    values[2] = value;
+                    values[3] = count;
+                }
+                else if(values[4] == value)
+                {
+                    values[5] = count;
+                }
+                else if (values[4] == 0 || count > values[5])
+                {
+                    values[4] = value;
+                    values[5] = count;
                 }
             }
         }
 
         public uint Calculate()
         {
-            return (uint)Values[0] * Values[1] * Values[2];
+            return (uint)Values[0] * Values[2] * Values[4];
         }
     }
 }
