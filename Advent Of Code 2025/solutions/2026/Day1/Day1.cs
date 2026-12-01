@@ -21,12 +21,18 @@ public static partial class Solution2026
         while (inputSpan.MoveNext())
         {
             var number = inputSpan.Current;
-            maxQueue.Commit(number, ++counts[number]);
+            counts[number]++;
+
         }
 
-        for(ushort i = 0; i < 1024; i++)
-            if(counts[i] > 0)
+        for (ushort i = 0; i < 1024; i++)
+        {
+            if (counts[i] > 0)
+            {
+                maxQueue.Commit(i, counts[i]);
                 minQueue.Commit(i, counts[i]);
+            }
+        }
 
         return (maxQueue.Calculate(), minQueue.Calculate());
     }
@@ -36,13 +42,18 @@ public static partial class Solution2026
     {
         Day1InputEnumerator inputSpan = new(input);
 
-        var queue = new Day1FixedTripleMaxPriorityQueue();
         Span<byte> counts = stackalloc byte[1024];
         while (inputSpan.MoveNext())
         {
             var number = inputSpan.Current;
-            queue.Commit(number, ++counts[number]);
+            counts[number]++;
         }
+
+        Day1FixedTripleMaxPriorityQueue queue = new();
+        for (ushort i = 0; i < 1024; i++)
+            if (counts[i] > 0)
+                queue.Commit(i, counts[i]);
+
         return queue.Calculate();
     }
 
@@ -59,8 +70,8 @@ public static partial class Solution2026
         }
 
         Day1FixedTripleMinPriorityQueue queue = new();
-        for(ushort i = 0; i < 1024; i++)
-            if(counts[i] > 0)
+        for (ushort i = 0; i < 1024; i++)
+            if (counts[i] > 0)
                 queue.Commit(i, counts[i]);
 
         return queue.Calculate();
@@ -77,15 +88,15 @@ public static partial class Solution2026
 
         public void Dispose()
         {
-            
+
         }
 
         public unsafe bool MoveNext()
         {
-            if(Iterations++ >= Length)
+            if (Iterations++ >= Length)
                 return false;
 
-            fixed(char* ptr = Input)
+            fixed (char* ptr = Input)
             {
                 long* InputPtr = (long*)ptr;
                 Current = ushort.Parse(new Span<char>((char*)(InputPtr + Iterations), 3));
@@ -106,41 +117,29 @@ public static partial class Solution2026
 
         public void Commit(ushort value, byte count)
         {
-            fixed(ushort* values = Values)
+            fixed (ushort* values = Values)
             {
-                if(values[0] == 0)
+                if (values[0] == 0)
                 {
                     values[0] = value;
                     values[1] = count;
                 }
-                else if(values[0] == value)
-                {
-                    values[1] = count;
-                }
-                else if(count > values[1])
+                else if (count > values[1])
                 {
                     *(ulong*)(values + 2) = *(ulong*)values;
                     values[0] = value;
                     values[1] = count;
                 }
-                else if(values[2] == 0)
+                else if (values[2] == 0)
                 {
                     values[2] = value;
                     values[3] = count;
                 }
-                else if(values[2] == value)
-                {
-                    values[3] = count;
-                }
-                else if(count > values[3])
+                else if (count > values[3])
                 {
                     *(((uint*)values) + 2) = *(((uint*)values) + 1);
                     values[2] = value;
                     values[3] = count;
-                }
-                else if(values[4] == value)
-                {
-                    values[5] = count;
                 }
                 else if (values[4] == 0 || count > values[5])
                 {
@@ -163,25 +162,25 @@ public static partial class Solution2026
 
         public void Commit(ushort value, byte count)
         {
-            fixed(ushort* values = Values)
+            fixed (ushort* values = Values)
             {
-                if(values[0] == 0)
+                if (values[0] == 0)
                 {
                     values[0] = value;
                     values[1] = count;
                 }
-                else if(count < values[1])
+                else if (count < values[1])
                 {
                     *(ulong*)(values + 2) = *(ulong*)values;
                     values[0] = value;
                     values[1] = count;
                 }
-                else if(values[2] == 0)
+                else if (values[2] == 0)
                 {
                     values[2] = value;
                     values[3] = count;
                 }
-                else if(count < values[3])
+                else if (count < values[3])
                 {
                     *(((uint*)values) + 2) = *(((uint*)values) + 1);
                     values[2] = value;
