@@ -38,10 +38,9 @@ public static partial class Solution2026
 
         var queue = new Day1FixedTripleMaxPriorityQueue();
         Span<byte> counts = stackalloc byte[1024];
-        var lines = input.Split('\n');
-        while (lines.MoveNext())
+        while (inputSpan.MoveNext())
         {
-            var number = ushort.Parse(input[lines.Current]);
+            var number = inputSpan.Current;
             queue.Commit(number, ++counts[number]);
         }
         return queue.Calculate();
@@ -53,10 +52,9 @@ public static partial class Solution2026
         Day1InputEnumerator inputSpan = new(input);
 
         Span<byte> counts = stackalloc byte[1024];
-        var lines = input.Split('\n');
-        while (lines.MoveNext())
+        while (inputSpan.MoveNext())
         {
-            var number = ushort.Parse(input[lines.Current]);
+            var number = inputSpan.Current;
             counts[number]++;
         }
 
