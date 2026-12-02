@@ -6,7 +6,7 @@ namespace AdventOfCode;
 
 public static partial class Solution2016
 {
-    [TimePart]
+    [Completed]
     [DefineInput(InputType.FullInput)]
     public static (long, long) Day12(string? input = null)
     {
@@ -15,7 +15,6 @@ public static partial class Solution2016
         return (Part1Day12(input), Part2Day12(input));
     }
 
-    [TimePart]
     public static unsafe int Part1Day12(ReadOnlySpan<char> input)
     {
         var instructionSet = new Day12InstructionSet();
@@ -24,7 +23,6 @@ public static partial class Solution2016
         return instructionSet.Registers[0];
     }
 
-    [TimePart]
     public static unsafe int Part2Day12(ReadOnlySpan<char> input)
     {
         var instructionSet = new Day12InstructionSet();
