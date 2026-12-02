@@ -10,6 +10,7 @@ namespace AdventOfCode;
 
 public static partial class Solution2016
 {
+    [Completed]
     [DefineInput(InputType.FullInput)]
     public static unsafe (string, string) Day05(string? input = null)
     {
