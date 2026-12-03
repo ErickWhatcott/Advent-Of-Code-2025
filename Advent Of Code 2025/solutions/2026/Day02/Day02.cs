@@ -9,7 +9,7 @@ namespace AdventOfCode;
 
 public static partial class Solution2026
 {
-    [TimePart]
+    [Completed]
     [DefineInput(InputType.FullInput)]
     public static (long, long) Day02(string? input = null)
     {
