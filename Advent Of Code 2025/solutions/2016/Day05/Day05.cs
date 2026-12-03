@@ -37,7 +37,7 @@ public static partial class Solution2016
             MD5.HashData(inputBuf[..(written + input.Length)], outputBuf);
 
             if (outputBuf[0] == 0 && outputBuf[1] == 0 && (outputBuf[2] & 0xF0) == 0)
-                password[passwordIndex++] = ConvertToHex(outputBuf[2] & 0x0F);
+                password[passwordIndex++] = Day05ConvertToHex(outputBuf[2] & 0x0F);
 
             currentPosition++;
         }
@@ -67,7 +67,7 @@ public static partial class Solution2016
                 var index = outputBuf[2] & 0x0F;
                 if (index < 8 && password[index] == 0)
                 {
-                    password[index] = ConvertToHex((outputBuf[3] & 0xF0) >> 4);
+                    password[index] = Day05ConvertToHex((outputBuf[3] & 0xF0) >> 4);
                     passwordIndex++;
                 }
             }
@@ -78,7 +78,7 @@ public static partial class Solution2016
         return new string(password);
     }
 
-    private static char ConvertToHex(int b)
+    private static char Day05ConvertToHex(int b)
     {
         return b switch
         {
