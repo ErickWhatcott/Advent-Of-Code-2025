@@ -121,119 +121,116 @@ public static partial class Solution2026
 
     public static long Part2Day05(ReadOnlySpan<char> input)
     {
-        checked
+        bool newFound;
+        Span<bool> seen = stackalloc bool[10_000];
+        seen[0] = true;
+
+        do
         {
-            bool newFound;
-            Span<bool> seen = stackalloc bool[10_000];
-            seen[0] = true;
+            newFound = false;
+            var split = input.Split('[');
+            split.MoveNext();
 
-            do
+            while (split.MoveNext())
             {
-                newFound = false;
-                var split = input.Split('[');
-                split.MoveNext();
-
-                while (split.MoveNext())
+                var ind = input[split.Current];
+                if (char.IsNumber(ind[0]))
                 {
-                    var ind = input[split.Current];
-                    if (char.IsNumber(ind[0]))
+                    if (ind[1] == ']')
                     {
-                        if (ind[1] == ']')
-                        {
-                            byte val = (byte)(ind[0] - '0');
+                        byte val = (byte)(ind[0] - '0');
 
-                            for (int i = 1; i < 1_000; i++)
-                            {
-                                if (seen[i])
-                                {
-                                    var abutted = i * 10 + val;
-                                    newFound |= !seen[abutted];
-                                    seen[abutted] = true;
-                                }
-                            }
-
-                            newFound |= !seen[val];
-                            seen[val] = true;
-                        }
-                        else
-                        {
-                            byte from = (byte)(ind[0] - '0');
-                            byte to = (byte)(ind[3] - '0');
-
-                            for (int i = 0; i < 10_000; i++)
-                            {
-                                if (seen[i])
-                                {
-                                    var abutted = ((from != 0 && i / 1000 == from) ? to : (i / 1000)) * 1000 + (((from != 0 || i / 1000 != 0) && i / 100 % 10 == from) ? to : (i / 100 % 10)) * 100 + (((from != 0 || i / 100 != 0) && (i / 10 % 10) == from) ? to : (i / 10 % 10)) * 10 + ((i % 10) == from ? to : i % 10);
-                                    newFound |= !seen[abutted];
-                                    seen[abutted] = true;
-                                }
-                            }
-                        }
-                    }
-                    else if (ind[0] == '*')
-                    {
-                        byte val = (byte)(ind[1] - '0');
-                        for (int i = 1; i < 5_000; i++)
+                        for (int i = 1; i < 1_000; i++)
                         {
                             if (seen[i])
                             {
-                                var abutted = i * val;
-                                if(abutted <= 9999)
-                                {
-                                    newFound |= !seen[abutted];
-                                    seen[abutted] = true;
-                                }
-                            }
-                        }
-                    }
-                    else if (ind[0] == '/')
-                    {
-                        byte val = (byte)(ind[1] - '0');
-                        for (int i = 1; i < 10_000; i++)
-                        {
-                            if (seen[i])
-                            {
-                                var abutted = i / val;
+                                var abutted = i * 10 + val;
                                 newFound |= !seen[abutted];
                                 seen[abutted] = true;
                             }
                         }
+
+                        newFound |= !seen[val];
+                        seen[val] = true;
                     }
-                    else if (ind[0] == 'o')
+                    else
                     {
-                        for (int i = 1; i < 4096; i++)
+                        byte from = (byte)(ind[0] - '0');
+                        byte to = (byte)(ind[3] - '0');
+
+                        for (int i = 0; i < 10_000; i++)
                         {
                             if (seen[i])
                             {
-                                var abutted = 1000 * (i / 512) + 100 * (i / 64 % 8) + 10 * (i / 8 % 8) + i % 8;
-                                newFound |= !seen[abutted];
-                                seen[abutted] = true;
-                            }
-                        }
-                    }
-                    else if (ind[0] == 'b')
-                    {
-                        for (int i = 1; i < 10_000; i++)
-                        {
-                            if (seen[i])
-                            {
-                                var abutted = i / 10;
+                                var abutted = ((from != 0 && i / 1000 == from) ? to : (i / 1000)) * 1000 + (((from != 0 || i / 1000 != 0) && i / 100 % 10 == from) ? to : (i / 100 % 10)) * 100 + (((from != 0 || i / 100 != 0) && (i / 10 % 10) == from) ? to : (i / 10 % 10)) * 10 + ((i % 10) == from ? to : i % 10);
                                 newFound |= !seen[abutted];
                                 seen[abutted] = true;
                             }
                         }
                     }
                 }
-            } while(newFound);
-            
+                else if (ind[0] == '*')
+                {
+                    byte val = (byte)(ind[1] - '0');
+                    for (int i = 1; i < 5_000; i++)
+                    {
+                        if (seen[i])
+                        {
+                            var abutted = i * val;
+                            if (abutted <= 9999)
+                            {
+                                newFound |= !seen[abutted];
+                                seen[abutted] = true;
+                            }
+                        }
+                    }
+                }
+                else if (ind[0] == '/')
+                {
+                    byte val = (byte)(ind[1] - '0');
+                    for (int i = 1; i < 10_000; i++)
+                    {
+                        if (seen[i])
+                        {
+                            var abutted = i / val;
+                            newFound |= !seen[abutted];
+                            seen[abutted] = true;
+                        }
+                    }
+                }
+                else if (ind[0] == 'o')
+                {
+                    for (int i = 1; i < 4096; i++)
+                    {
+                        if (seen[i])
+                        {
+                            var abutted = 1000 * (i / 512) + 100 * (i / 64 % 8) + 10 * (i / 8 % 8) + i % 8;
+                            newFound |= !seen[abutted];
+                            seen[abutted] = true;
+                        }
+                    }
+                }
+                else if (ind[0] == 'b')
+                {
+                    for (int i = 1; i < 10_000; i++)
+                    {
+                        if (seen[i])
+                        {
+                            var abutted = i / 10;
+                            newFound |= !seen[abutted];
+                            seen[abutted] = true;
+                        }
+                    }
+                }
+            }
+        } while (newFound);
 
-            int count = 0;
-            for (int i = 1; i < 10_000; i++)
-                if (seen[i])
-                    count += i;
 
-            return count;
-        }
+        int count = 0;
+        for (int i = 1; i < 10_000; i++)
+            if (seen[i])
+                count += i;
+
+        return count;
     }
 }
